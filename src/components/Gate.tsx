@@ -1,46 +1,52 @@
-import { Card } from "./ui";
+function GatePanel({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="design-gate">
+      <div className="design-gate-intro">
+        <div className="design-gate-copy">
+          <p className="design-eyebrow">ALAZAB · Design</p>
+          <h1>One workspace.<br />A clearer project portfolio.</h1>
+          <p>Bring engineering project activity, governance and shared Autodesk data together.</p>
+        </div>
+        <div className="design-gate-features">
+          <div><strong>Projects</strong><span>Inventory, lifecycle and closeout</span></div>
+          <div><strong>People & access</strong><span>Memberships and permissions</span></div>
+          <div><strong>Insights</strong><span>Activity, review and data health</span></div>
+        </div>
+      </div>
+      <div className="design-gate-action">{children}</div>
+    </section>
+  );
+}
 
 export function SetupRequired({ problems }: { problems: string[] }) {
   return (
-    <Card title="Configuration incomplete">
-      <p className="text-xs text-adsk-black">
-        Copy <code className="rounded bg-adsk-lightgray px-1">.env.example</code> to{" "}
-        <code className="rounded bg-adsk-lightgray px-1">.env.local</code> and fill in the values below,
-        then restart <code className="rounded bg-adsk-lightgray px-1">npm run dev</code>.
-      </p>
-      <ul className="mt-3 space-y-1 text-xs text-adsk-linkvisited">
-        {problems.map((problem) => (
-          <li key={problem}>• {problem}</li>
-        ))}
-      </ul>
-    </Card>
+    <GatePanel>
+      <span className="design-config-state">Setup required</span>
+      <h2>Configuration incomplete</h2>
+      <p>Ask your deployment administrator to complete the Autodesk integration, then restart the application.</p>
+      <details className="design-setup-details">
+        <summary>Configuration details</summary>
+        <p>Set the required environment variables on the server using <code>.env.example</code> as a reference.</p>
+        <ul>{problems.map(problem => <li key={problem}>{problem}</li>)}</ul>
+      </details>
+    </GatePanel>
   );
 }
 
 export function SignInRequired() {
   return (
-    <Card title="A clearer view of your Forma hub">
-      <p className="max-w-2xl text-sm text-adsk-black">
-        Forma Hub Lens brings project activity, people and access, data health, and administrative
-        workflows into one portfolio view. Start with the review queue, then open the evidence
-        behind any project or data signal.
-      </p>
-      <div className="mt-4 grid gap-3 text-xs text-adsk-gray sm:grid-cols-3">
-        <div className="rounded border border-adsk-lightgray p-3"><strong className="block text-adsk-black">See the portfolio</strong>Compare projects, activity, and adoption across the hub.</div>
-        <div className="rounded border border-adsk-lightgray p-3"><strong className="block text-adsk-black">Investigate access</strong>Find people, memberships, and folder assignments.</div>
-        <div className="rounded border border-adsk-lightgray p-3"><strong className="block text-adsk-black">Act with context</strong>Preview Hub Admin changes and inspect the local audit record.</div>
+    <GatePanel>
+      <div className="design-autodesk">
+        <span className="design-autodesk-mark"><img src="/autodesk-logo.png" alt="Autodesk" width={1619} height={1109} className="h-7 w-auto" /></span>
+        <span>Autodesk Forma connection</span>
       </div>
-      <p className="mt-4 max-w-2xl text-xs text-adsk-gray">
-        Sign in with an Autodesk account that has <strong>Hub Admin</strong> or
-        <strong> Executive Overview</strong> access on this hub. Lens verifies that role before
-        showing portfolio data. Administrative changes require Hub Admin.
-      </p>
-      <a
-        href="/api/aps/login"
-        className="mt-4 inline-block rounded border border-adsk-lightgray bg-adsk-yellow px-3 py-1.5 text-xs font-medium text-adsk-black hover:opacity-90"
-      >
-        Sign in with Autodesk
-      </a>
-    </Card>
+      <h2>Welcome to ALAZAB Design</h2>
+      <p>Sign in with your Autodesk account to access your authorized hub portfolio.</p>
+      <a href="/api/aps/login" className="design-login-button">Sign in with Autodesk <span aria-hidden="true">→</span></a>
+      <div className="design-access-note">
+        <strong>Access requirements</strong>
+        <p>Hub Admin or Executive Overview access is required. Administrative changes remain restricted to Hub Admin.</p>
+      </div>
+    </GatePanel>
   );
 }

@@ -125,24 +125,24 @@ export default async function OverviewPage() {
   const filters = {};
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="design-overview-heading">
         <div>
-          <h1 className="font-legend text-2xl text-adsk-black">Admin home</h1>
-          <p className="mt-1 max-w-3xl text-sm text-adsk-gray">Start with items that may need review, then explore portfolio activity and administration data.</p>
-          <p className="mt-1 font-mono text-[11px] text-adsk-gray">Hub {env.hubId}</p>
+          <h1 className="font-legend text-2xl text-adsk-black">Portfolio overview</h1>
+          <p className="mt-1 max-w-3xl text-sm text-adsk-gray">Review project coverage, activity and administrative priorities across your Autodesk hub.</p>
+          <details className="design-hub-reference"><summary>Hub reference</summary><code>{env.hubId}</code></details>
         </div>
         <div className="flex flex-wrap items-start gap-3">
-          {session.hubRole === "hub_admin" && <ActionForm action={refreshProjects} label="Sync projects" pendingLabel="Syncing…" />}
+          {session.hubRole === "hub_admin" && <ActionForm action={refreshProjects} label="Sync projects" pendingLabel="Syncing…" variant="primary" />}
           <ActionForm action={refreshJobs} label="Refresh jobs" pendingLabel="Refreshing…" />
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          <Stat label="Projects in hub" value={projects.length.toLocaleString()}
+      <div className="design-stat-grid">
+          <Stat label="Projects in hub" value={source.projectSyncedAt ? projects.length.toLocaleString() : "—"}
             hint={source.projectSyncedAt ? `synced ${relativeTime(source.projectSyncedAt)}` : "not synced yet"} />
-          <Stat label="Activity events" value={stats.totalRows.toLocaleString()} hint="in local cache" />
-          <Stat label="Projects with activity" value={stats.distinctProjects.toLocaleString()} hint="observed in loaded extracts" />
-          <Stat label="Distinct actors" value={stats.distinctActors.toLocaleString()} hint="from loaded activity" />
+          <Stat label="Activity events" value={source.activityIngestedAt ? stats.totalRows.toLocaleString() : "—"} hint="in local cache" />
+          <Stat label="Projects with activity" value={source.activityIngestedAt ? stats.distinctProjects.toLocaleString() : "—"} hint="observed in loaded extracts" />
+          <Stat label="Distinct actors" value={source.activityIngestedAt ? stats.distinctActors.toLocaleString() : "—"} hint="from loaded activity" />
           <Stat label="Extract jobs today" value={`${todayJobs} / 24`} tone={todayJobs >= 20 ? "warn" : "default"} hint="Autodesk hub limit per 24h" />
       </div>
 
@@ -152,13 +152,13 @@ export default async function OverviewPage() {
         {attention.length ? (
           <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {attention.map((item) => (
-              <li key={item.key} className={`rounded border p-3 ${item.tone === "bad" ? "border-adsk-linkvisited bg-adsk-linkvisited/5" : "border-adsk-gold bg-adsk-gold/5"}`}>
+              <li key={item.key} className="design-review-item" data-tone={item.tone}>
                 <div className="flex items-start gap-3">
-                  <span className="tnum min-w-8 font-legend text-xl text-adsk-black">{item.value}</span>
+                  <span className="design-review-value tnum">{item.value}</span>
                   <div>
-                    <h3 className="text-xs font-semibold text-adsk-black">{item.title}</h3>
-                    <p className="mt-1 text-[11px] leading-relaxed text-adsk-gray">{item.detail}</p>
-                    <Link href={item.href} className="mt-2 inline-block text-[11px] text-adsk-link hover:underline">{item.action} →</Link>
+                    <h3 className="text-sm font-semibold text-adsk-black">{item.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-adsk-gray">{item.detail}</p>
+                    <Link href={item.href} className="mt-2 inline-block text-xs font-semibold text-adsk-link hover:underline">{item.action} →</Link>
                   </div>
                 </div>
               </li>

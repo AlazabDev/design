@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useState } from "react";
 
 type NavItem = { href: string; label: string; adminOnly?: boolean };
 type NavGroup = { label: string; items: NavItem[]; adminOnly?: boolean };
@@ -47,75 +47,46 @@ function matches(pathname: string, href: string, view: string): boolean {
 }
 
 export function PrimaryNav({ isHubAdmin }: { isHubAdmin: boolean }) {
-  return <Suspense fallback={<nav aria-label="Primary navigation" className="flex items-center gap-3 text-xs text-adsk-lightgray"><Link href="/">Overview</Link><span>Projects · People &amp; Access · Insights · Data{isHubAdmin ? " · Admin" : ""}</span></nav>}>
-    <PrimaryNavInner isHubAdmin={isHubAdmin} />
-  </Suspense>;
+  return (
+    <Suspense fallback={<nav aria-label="Primary navigation" className="design-nav"><Link href="/">Overview</Link></nav>}>
+      <PrimaryNavInner isHubAdmin={isHubAdmin} />
+    </Suspense>
+  );
 }
 
 function PrimaryNavInner({ isHubAdmin }: { isHubAdmin: boolean }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const view = searchParams.get("view") === "matrix" ? "matrix" : "directory";
-  const navRef = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const closeMenus = () => navRef.current?.querySelectorAll("details[open]").forEach((menu) => menu.removeAttribute("open"));
-    closeMenus();
-    const onPointerDown = (event: PointerEvent) => {
-      if (!navRef.current?.contains(event.target as Node)) closeMenus();
-    };
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") closeMenus(); };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [pathname]);
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => { setExpanded(false); }, [pathname, view]);
+  const groups = GROUPS.filter(group => !group.adminOnly || isHubAdmin)
+    .map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || isHubAdmin) }));
+  const activeHref = groups.flatMap(group => group.items)
+    .filter(item => matches(pathname, item.href, view) && !(item.href === "/closeout" && pathname.startsWith("/closeout/profiles")))
+    .sort((a, b) => b.href.split("?")[0].length - a.href.split("?")[0].length)[0]?.href;
 
   return (
-    <nav ref={navRef} aria-label="Primary navigation" className="flex flex-wrap items-center gap-1">
-      <Link
-        href="/"
-        aria-current={pathname === "/" ? "page" : undefined}
-        className={`rounded px-2.5 py-1.5 font-legend text-xs hover:bg-white/10 hover:text-adsk-white ${pathname === "/" ? "bg-white/10 text-adsk-white underline decoration-adsk-yellow decoration-2 underline-offset-8" : "text-adsk-lightgray"}`}
-      >
-        Overview
-      </Link>
-      {GROUPS.filter((group) => !group.adminOnly || isHubAdmin).map((group) => {
-        const items = group.items.filter((item) => !item.adminOnly || isHubAdmin);
-        const matching = items.filter((item) => matches(pathname, item.href, view) && !(group.label === "Projects" && pathname.startsWith("/closeout/profiles")));
-        const selected = matching.sort((a, b) => b.href.split("?")[0].length - a.href.split("?")[0].length)[0]?.href;
-        const active = Boolean(selected);
-        return (
-          <details key={group.label} className="group relative">
-            <summary
-              onClick={(event) => {
-                const current = event.currentTarget.parentElement;
-                navRef.current?.querySelectorAll("details[open]").forEach((menu) => {
-                  if (menu !== current) menu.removeAttribute("open");
-                });
-              }}
-              className={`cursor-pointer list-none rounded px-2.5 py-1.5 font-legend text-xs hover:bg-white/10 hover:text-adsk-white [&::-webkit-details-marker]:hidden ${active ? "bg-white/10 text-adsk-white underline decoration-adsk-yellow decoration-2 underline-offset-8" : "text-adsk-lightgray"}`}
-              aria-label={`${group.label} menu`}
-            >
-              {group.label}<span aria-hidden="true" className="ml-1 text-[10px]">▾</span>
-            </summary>
-            <div className="absolute left-0 top-full z-50 mt-2 min-w-48 rounded border border-adsk-gray bg-adsk-black p-1 shadow-xl">
-              {items.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={selected === item.href && pathname === item.href.split("?")[0] ? "page" : undefined}
-                  onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
-                  className={`block rounded px-3 py-2 text-xs hover:bg-white/10 hover:text-adsk-white ${selected === item.href ? "text-adsk-yellow" : "text-adsk-lightgray"}`}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </details>
-        );
-      })}
-    </nav>
+    <div className="design-nav-wrap">
+      <button className="design-nav-toggle" type="button" aria-controls="workspace-navigation"
+        aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+        <span>Workspace navigation</span><span aria-hidden="true">{expanded ? "−" : "+"}</span>
+      </button>
+      <nav id="workspace-navigation" aria-label="Primary navigation" className="design-nav" data-expanded={expanded}
+        onKeyDown={event => { if (event.key === "Escape") setExpanded(false); }}>
+        <Link href="/" aria-current={pathname === "/" ? "page" : undefined}
+          className="design-nav-link" onClick={() => setExpanded(false)}>Overview</Link>
+        {groups.map(group => (
+          <div key={group.label} className="design-nav-group">
+            <h2 className="design-nav-heading">{group.label}</h2>
+            {group.items.map(item => (
+              <Link key={item.href} href={item.href}
+                aria-current={activeHref === item.href ? "page" : undefined}
+                className="design-nav-link" onClick={() => setExpanded(false)}>{item.label}</Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+    </div>
   );
 }
