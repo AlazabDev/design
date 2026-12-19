@@ -51,6 +51,19 @@ export const env = {
   },
 };
 
+/** HTTPS for shared deployments; HTTP is supported only for local development. */
+export function isValidCallbackUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    return (url.protocol === "https:" || (local && url.protocol === "http:")) &&
+      url.pathname === "/api/aps/callback" &&
+      !url.username && !url.password && !url.search && !url.hash;
+  } catch {
+    return false;
+  }
+}
+
 /** Reports config problems without throwing, so the UI can show a setup screen. */
 export function configProblems(): string[] {
   const problems: string[] = [];
@@ -61,9 +74,12 @@ export function configProblems(): string[] {
   for (const name of ["APS_CLIENT_ID", "APS_CLIENT_SECRET", "APS_CALLBACK_URL", "FORMA_HUB_ID"]) {
     if (!process.env[name]) problems.push(`${name} is not set`);
   }
+  if (process.env.APS_CALLBACK_URL && !isValidCallbackUrl(process.env.APS_CALLBACK_URL)) {
+    problems.push("APS_CALLBACK_URL must be an HTTPS /api/aps/callback URL (HTTP is allowed only on loopback).");
+  }
   const region = process.env.FORMA_REGION?.trim().toUpperCase();
   if (region && !["US", "EMEA", "AUS"].includes(region)) {
-    problems.push(`FORMA_REGION must be US, EMEA or AUS (got "${region}")`);
+    problems.push("FORMA_REGION must be US, EMEA or AUS.");
   }
   return problems;
 }
