@@ -15,8 +15,9 @@ import { listSavedViews, listWatchItems, savedViewsOwner } from "@/lib/savedView
 import { signOut } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Forma Hub Lens",
-  description: "Cross-project activity and hub management for an Autodesk Forma hub",
+  title: "ALAZAB Design Platform",
+  description: "ALAZAB engineering portfolio, project governance and Autodesk Forma collaboration",
+  robots: { index: false, follow: false },
 };
 
 /**
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="flex items-center gap-2.5">
               <AutodeskMark />
               <span className="font-legend text-sm tracking-tight text-adsk-white">
-                Forma Hub Lens
+                ALAZAB Design Platform
               </span>
             </Link>
 
@@ -116,7 +117,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
         <footer className="mx-auto w-full max-w-[1500px] px-6 pb-4 text-right">
           <p className="text-[8px] text-adsk-gray">
-            Autodesk and Forma are registered trademarks of Autodesk, Inc.
+            ALAZAB Design Platform · Autodesk and Forma are registered trademarks of Autodesk, Inc.
           </p>
         </footer>
       </body>
