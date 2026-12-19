@@ -97,7 +97,7 @@ async function checkServer(development: boolean): Promise<void> {
     const home = await fetch(base, { signal: AbortSignal.timeout(30_000) });
     assert.equal(home.status, 200, logs.slice(-4000));
     const html = await home.text();
-    assert.match(html, /Forma Hub Lens/);
+    assert.match(html, /ALAZAB Design Platform/);
     assert.match(html, development ? /Configuration incomplete/ : /Sign in with Autodesk/);
     assert.doesNotMatch(html, /An error occurred in the Server Components render/);
     assertHeaders(home, development);
