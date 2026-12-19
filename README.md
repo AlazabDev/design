@@ -1,4 +1,6 @@
-# Forma Hub Lens
+# ALAZAB Design Platform
+
+Based on the MIT-licensed Forma Hub Lens project by Autodesk Platform Services.
 
 ![platforms](https://img.shields.io/badge/platform-local%20%7C%20container-lightgray.svg)
 [![Node.js](https://img.shields.io/badge/Node.js-22%2B-blue.svg)](https://nodejs.org)
@@ -46,6 +48,9 @@ npm run dev
 Open <http://localhost:3000> and sign in. Keep `.env.local` private; it is ignored by Git. The app stores sessions and ingested hub data in a local SQLite directory, so use an approved persistent volume and access policy for shared deployment.
 
 ## Deployment
+
+**ALAZAB production:** see [production runbook](docs/ALAZAB-PRODUCTION.md). The container binds to `127.0.0.1:3006` by default and is served through the existing HTTPS reverse proxy at `design.alazab.com`.
+
 
 The organization's [`main` branch](https://github.com/autodesk-platform-services/forma-hub-lens/tree/main) is the live application described above. Its Autodesk sign-in, Hub Admin / Executive Overview access checks, and Hub Admin write checks remain required. See [live deployment considerations](docs/DEPLOYMENT.md).
 
