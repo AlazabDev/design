@@ -31,8 +31,8 @@ export function ActionForm({
 
   const buttonClass =
     variant === "primary"
-      ? "rounded border border-adsk-lightgray bg-adsk-yellow px-3 py-1.5 text-xs font-medium text-adsk-black hover:opacity-90 disabled:opacity-50"
-      : "rounded border border-adsk-lightgray px-3 py-1.5 text-xs font-medium text-adsk-black hover:border-adsk-gray hover:text-adsk-black disabled:opacity-50";
+      ? "design-button design-button-primary"
+      : "design-button";
 
   return (
     <form action={formAction} className={className}>
@@ -45,7 +45,7 @@ export function ActionForm({
           {pending ? (pendingLabel ?? "Working…") : label}
         </button>
         {state && (
-          <p className={`text-xs ${state.ok ? "text-adsk-black" : "text-adsk-linkvisited"}`}>{state.message}</p>
+          <p role={state.ok ? "status" : "alert"} className={`text-xs ${state.ok ? "text-adsk-black" : "text-adsk-linkvisited"}`}>{state.message}</p>
         )}
       </div>
     </form>

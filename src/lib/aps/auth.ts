@@ -90,10 +90,12 @@ export function buildAuthorizeUrl(): { url: string; state: string } {
 
 export function consumeState(state: string): boolean {
   const db = getDb();
-  const row = db.prepare("SELECT state FROM oauth_states WHERE state = ?").get(state);
-  if (!row) return false;
-  db.prepare("DELETE FROM oauth_states WHERE state = ?").run(state);
-  return true;
+  // Atomic consume: stale, future-dated or previously used state must fail.
+  const now = Date.now();
+  const result = db.prepare(
+    "DELETE FROM oauth_states WHERE state = ? AND created_at >= ? AND created_at <= ?",
+  ).run(state, now - 15 * 60_000, now);
+  return Number(result.changes) === 1;
 }
 
 /** Bind the one-use APS state to the browser that initiated sign-in. */
@@ -331,11 +333,8 @@ export async function refreshIfNeeded(session: Session): Promise<Session | null>
   } catch (error) {
     const revoked = !session.refreshToken ||
       (error instanceof TokenRequestError && error.code === "invalid_grant");
-    console.warn(
-      `APS token refresh failed for session ${session.id}: ${
-        error instanceof Error ? error.message : String(error)
-      }${revoked ? "; session removed" : "; session retained for retry"}`,
-    );
+    // A session ID is a bearer credential; never write it or token errors to logs.
+    console.warn(`APS token refresh failed${revoked ? "; session removed" : "; session retained for retry"}`);
     if (revoked) destroySession(session.id);
     return null;
   }

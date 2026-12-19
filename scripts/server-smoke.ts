@@ -97,9 +97,14 @@ async function checkServer(development: boolean): Promise<void> {
     const home = await fetch(base, { signal: AbortSignal.timeout(30_000) });
     assert.equal(home.status, 200, logs.slice(-4000));
     const html = await home.text();
-    assert.match(html, /Forma Hub Lens/);
+    assert.match(html, /ALAZAB Design Platform/);
     assert.match(html, development ? /Configuration incomplete/ : /Sign in with Autodesk/);
     assert.doesNotMatch(html, /An error occurred in the Server Components render/);
+    assert.match(html, /Design Platform/);
+    assert.match(html, /Skip to content/);
+    assert.doesNotMatch(html, /aria-label="Primary navigation"/, "Guests must not see the authenticated workspace navigation");
+    if (development) assert.doesNotMatch(html, /href="\/api\/aps\/login"/, "Incomplete setup must not offer an unusable sign-in");
+    else assert.match(html, /href="\/api\/aps\/login"/);
     assertHeaders(home, development);
 
     const health = await fetch(`${base}/api/health`);
@@ -113,9 +118,11 @@ async function checkServer(development: boolean): Promise<void> {
     assert.doesNotMatch(publicResponse, /APS_CLIENT|APS_CALLBACK|FORMA_REGION|FORMA_HUB_ID|DATA_DIR|private-smoke-region|smoke-secret/);
     assert.ok(!publicResponse.includes(directory));
 
-    const asset = await fetch(`${base}/autodesk-logo.png`);
-    assert.equal(asset.status, 200);
-    assertHeaders(asset, development);
+    for (const name of ["autodesk-logo.png", "alazab-mark.png"]) {
+      const asset = await fetch(`${base}/${name}`);
+      assert.equal(asset.status, 200);
+      assertHeaders(asset, development);
+    }
     const denied = await fetch(`${base}/closeout/packages/missing/download`);
     assert.equal(denied.status, 401);
     assertHeaders(denied, development);

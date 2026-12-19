@@ -40,7 +40,7 @@ ENV NODE_ENV=production \
 
 RUN addgroup -g 1001 -S nodejs \
  && adduser -u 1001 -S nextjs -G nodejs \
- && mkdir -p /data && chown -R nextjs:nodejs /data
+ && mkdir -p /data && chown -R nextjs:nodejs /data && chmod 0700 /data
 
 # standalone output carries its own minimal node_modules
 COPY --from=build --chown=nextjs:nodejs /app/.next/standalone ./
@@ -56,4 +56,4 @@ VOLUME ["/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
-CMD ["node", "server.js"]
+CMD ["sh", "-c", "umask 077; exec node server.js"]

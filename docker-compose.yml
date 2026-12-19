@@ -13,8 +13,12 @@ services:
     build: .
     image: forma-hub-lens:latest
     restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${DESIGN_PORT:-3006}:3000"
     environment:
       APS_CLIENT_ID: ${APS_CLIENT_ID:?set APS_CLIENT_ID}
       APS_CLIENT_SECRET: ${APS_CLIENT_SECRET:?set APS_CLIENT_SECRET}
@@ -25,6 +29,7 @@ services:
       FORMA_HUB_ID: ${FORMA_HUB_ID:?set FORMA_HUB_ID}
       FORMA_REGION: ${FORMA_REGION:-}
       DATA_DIR: /data
+      LENS_MODE: live
     volumes:
       # Holds the uploaded extract, the activity cache and all sessions.
       # Losing it means re-uploading and re-ingesting; treat it as sensitive.

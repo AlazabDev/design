@@ -13,7 +13,7 @@ process.env.FORMA_HUB_ID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 
 const { apsFetch, apsPaginate } = await import("../src/lib/aps/client.ts");
 const { buildAuthorizeUrl, consumeBrowserState, readSession, refreshIfNeeded, SCOPES } = await import("../src/lib/aps/auth.ts");
-const { configProblems } = await import("../src/lib/env.ts");
+const { configProblems, isValidCallbackUrl } = await import("../src/lib/env.ts");
 const { cachedProjects, syncProjects } = await import("../src/lib/aps/admin.ts");
 const { getDb, closeDb } = await import("../src/lib/db.ts");
 
@@ -54,6 +54,28 @@ test("OAuth state is one-use and bound to the browser that started sign-in", () 
   assert.equal(consumeBrowserState("demo.fake", "demo.fake"), false);
   assert.equal(consumeBrowserState(state, state), true);
   assert.equal(consumeBrowserState(state, state), false);
+});
+
+test("OAuth state expires server-side and cannot be future-dated", () => {
+  const stale = buildAuthorizeUrl().state;
+  getDb().prepare("UPDATE oauth_states SET created_at = ? WHERE state = ?").run(Date.now() - 16 * 60_000, stale);
+  assert.equal(consumeBrowserState(stale, stale), false);
+  const future = buildAuthorizeUrl().state;
+  getDb().prepare("UPDATE oauth_states SET created_at = ? WHERE state = ?").run(Date.now() + 60_000, future);
+  assert.equal(consumeBrowserState(future, future), false);
+});
+
+test("callback requires HTTPS except on loopback and rejects noncanonical paths", () => {
+  assert.equal(isValidCallbackUrl("https://design.alazab.com/api/aps/callback"), true);
+  assert.equal(isValidCallbackUrl("http://localhost:3000/api/aps/callback"), true);
+  assert.equal(isValidCallbackUrl("http://127.0.0.1:3000/api/aps/callback"), true);
+  for (const invalid of [
+    "http://design.alazab.com/api/aps/callback",
+    "https://design.alazab.com/api/auth/autodesk/callback",
+    "https://design.alazab.com/api/aps/callback?x=1",
+    "https://user:pass@design.alazab.com/api/aps/callback",
+    "not-a-url",
+  ]) assert.equal(isValidCallbackUrl(invalid), false, invalid);
 });
 
 test("live release rejects a leftover demo deployment setting and keeps live scopes", () => {
@@ -149,6 +171,7 @@ test("transient refresh failure denies this request but preserves the session fo
   assert.equal(await refreshIfNeeded(session), null);
   assert.ok(getDb().prepare("SELECT id FROM sessions WHERE id = ?").get(session.id));
   assert.match(warnings.join("\n"), /retained for retry/);
+  assert.ok(!warnings.join("\n").includes(session.id));
 });
 
 test("invalid_grant removes a revoked refresh session", async () => {

@@ -15,18 +15,18 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-lg border border-adsk-lightgray bg-adsk-white ${className}`}
+      className={`design-card ${className}`}
     >
       {(title || action) && (
-        <header className="flex items-start justify-between gap-4 border-b border-adsk-lightgray px-4 py-3">
+        <header className="design-card-header">
           <div>
-            {title && <h2 className="text-sm font-semibold text-adsk-black">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-adsk-gray">{subtitle}</p>}
+            {title && <h2 className="text-base font-semibold text-adsk-black">{title}</h2>}
+            {subtitle && <p className="mt-1 text-sm text-adsk-gray">{subtitle}</p>}
           </div>
           {action}
         </header>
       )}
-      <div className="p-4">{children}</div>
+      <div className="design-card-body">{children}</div>
     </section>
   );
 }
@@ -42,19 +42,11 @@ export function Stat({
   hint?: string;
   tone?: "default" | "good" | "warn" | "bad";
 }) {
-  const toneClass =
-    tone === "good"
-      ? "text-adsk-black"
-      : tone === "warn"
-        ? "text-adsk-black"
-        : tone === "bad"
-          ? "text-adsk-linkvisited"
-          : "text-adsk-black";
   return (
-    <div className="rounded-lg border border-adsk-lightgray bg-adsk-white px-4 py-3">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-adsk-gray">{label}</div>
-      <div className={`tnum mt-1 text-2xl font-semibold ${toneClass}`}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-adsk-gray">{hint}</div>}
+    <div className="design-stat" data-tone={tone}>
+      <div className="design-stat-label">{label}</div>
+      <div className="design-stat-value tnum">{value}</div>
+      {hint && <div className="design-stat-hint">{hint}</div>}
     </div>
   );
 }
@@ -84,8 +76,8 @@ export function Pill({
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-adsk-lightgray px-6 py-10 text-center">
-      <p className="text-sm font-medium text-adsk-black">{title}</p>
+    <div className="design-empty">
+      <p className="text-base font-semibold text-adsk-black">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-prose text-xs text-adsk-gray">{children}</div>}
     </div>
   );
@@ -104,16 +96,16 @@ export function BarList({
   }
   const max = Math.max(...items.map((item) => item.count), 1);
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-3">
       {items.map((item) => (
         <li key={item.key} className="group">
           <div className="flex items-baseline justify-between gap-3 text-xs">
-            <span className="truncate text-adsk-black" title={item.label}>
+            <span className="min-w-0 break-words text-adsk-black" title={item.label}>
               {item.label}
             </span>
             <span className="tnum shrink-0 text-adsk-gray">{item.count.toLocaleString()}</span>
           </div>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-adsk-lightgray">
+          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-adsk-lightgray">
             <div
               className="h-full rounded-full bg-adsk-blue"
               style={{ width: `${Math.max((item.count / max) * 100, 1.5)}%` }}

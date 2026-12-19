@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { consumeBrowserState, exchangeCode, HubAccessError, OAUTH_STATE_COOKIE, setSessionCookie } from "@/lib/aps/auth";
-import { configProblems } from "@/lib/env";
+import { configProblems, env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,7 @@ export async function GET(request: NextRequest) {
 
   const error = params.get("error");
   if (error) {
-    const description = params.get("error_description") ?? "";
-    return clearOAuthState(errorPage(`Autodesk returned "${error}". ${description}`));
+    return clearOAuthState(errorPage("Autodesk did not authorize this sign-in. Please try again."));
   }
 
   const code = params.get("code");
@@ -31,19 +30,20 @@ export async function GET(request: NextRequest) {
   try {
     const session = await exchangeCode(code);
     await setSessionCookie(session.id);
-    return clearOAuthState(NextResponse.redirect(new URL("/", request.nextUrl.origin)));
+    return clearOAuthState(NextResponse.redirect(new URL("/", env.callbackUrl)));
   } catch (cause) {
     if (cause instanceof HubAccessError) {
       // Authenticated fine, but not entitled to this hub. Say so plainly —
       // this is the expected outcome for anyone outside the hub, not a fault.
       return clearOAuthState(errorPage(cause.message, "Access denied", 403));
     }
-    return clearOAuthState(errorPage(cause instanceof Error ? cause.message : String(cause)));
+    return clearOAuthState(errorPage("Could not complete Autodesk sign-in. Try again or contact the platform administrator."));
   }
 }
 
 function clearOAuthState(response: NextResponse): NextResponse {
-  response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/api/aps", maxAge: 0 });
+  response.headers.set("Cache-Control", "no-store");
+  response.cookies.set(OAUTH_STATE_COOKIE, "", { path: "/api/aps", maxAge: 0, httpOnly: true, sameSite: "lax", secure: process.env.APS_CALLBACK_URL?.startsWith("https://") ?? false });
   return response;
 }
 
@@ -74,7 +74,7 @@ function errorPage(
 <h1 style="font-size:1rem;margin:0 0 .75rem;font-weight:700">${escapeHtml(heading)}</h1>
 <p style="color:#666">${escapeHtml(message)}</p>
 ${hint}
-<p><a href="/">Back to Forma Hub Lens</a></p>
+<p><a href="/">Back to ALAZAB Design Platform</a></p>
 </div></body></html>`;
 
   return new NextResponse(body, {
