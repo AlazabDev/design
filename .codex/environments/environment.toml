@@ -1,0 +1,11 @@
+version = 1
+name = "forma-activity-console"
+
+[setup]
+script = ""
+
+[[actions]]
+name = "Run"
+icon = "run"
+# Expected development URL: http://localhost:3006
+command = "npm run dev"
